@@ -23,6 +23,8 @@
 # include "libunwind-x86.h"
 #elif defined __x86_64__
 # include "libunwind-x86_64.h"
+#elif defined __sparc__ && defined __arch64__
+#  include "libunwind-sparc64.h"
 #else
 # error "Unsupported arch"
 #endif

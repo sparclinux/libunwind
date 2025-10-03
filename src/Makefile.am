@@ -377,6 +377,29 @@ libunwind_ppc64_la_SOURCES_ppc64 = $(libunwind_la_SOURCES_ppc64_common) \
 	ppc64/Gglobal.c ppc64/Ginit.c					\
 	ppc64/Gregs.c ppc64/Gresume.c ppc64/Gstep.c
 
+# The list of files that go into both libunwind and libunwind-sparc64:
+noinst_HEADERS += sparc64/unwind_i.h sparc64/ucontext_i.h
+libunwind_la_SOURCES_sparc64_common = $(libunwind_la_SOURCES_common)	\
+	sparc64/is_fpreg.c sparc64/regname.c
+
+# The list of files that go into libunwind:
+libunwind_la_SOURCES_sparc64 = $(libunwind_la_SOURCES_sparc64_common)	\
+	$(libunwind_la_SOURCES_local)					\
+	sparc64/Lcreate_addr_space.c					\
+	sparc64/Lglobal.c sparc64/Linit.c				\
+	sparc64/Lregs.c sparc64/Lresume.c sparc64/Lstep.c 		\
+	sparc64/Linit_local.c sparc64/Linit_remote.c			\
+	sparc64/Lis_signal_frame.c sparc64/Lget_proc_info.c
+
+# The list of files that go into libunwind-sparc64:
+libunwind_sparc64_la_SOURCES_sparc64 = $(libunwind_la_SOURCES_sparc64_common) \
+	$(libunwind_la_SOURCES_generic)					\
+	sparc64/Gcreate_addr_space.c					\
+	sparc64/Gglobal.c sparc64/Ginit.c				\
+	sparc64/Gregs.c sparc64/Gresume.c sparc64/Gstep.c		\
+	sparc64/Ginit_local.c sparc64/Ginit_remote.c			\
+	sparc64/Gis_signal_frame.c sparc64/Gget_proc_info.c
+
 # The list of files that go into libunwind and libunwind-sh:
 noinst_HEADERS += sh/init.h sh/offsets.h sh/unwind_i.h
 libunwind_la_SOURCES_sh_common = $(libunwind_la_SOURCES_common)		\
@@ -558,6 +581,18 @@ if !REMOTE_ONLY
 endif
  libunwind_setjmp_la_SOURCES += ppc/longjmp.S ppc/siglongjmp.S
 else
+if ARCH_SPARC64
+ lib_LTLIBRARIES += libunwind-sparc64.la
+ libunwind_la_SOURCES = $(libunwind_la_SOURCES_sparc64)
+ libunwind_sparc64_la_SOURCES = $(libunwind_sparc64_la_SOURCES_sparc64)
+ libunwind_sparc64_la_LDFLAGS = $(COMMON_SO_LDFLAGS) -version-info $(SOVERSION)
+ libunwind_sparc64_la_LIBADD = libunwind-dwarf-generic.la
+ libunwind_sparc64_la_LIBADD += libunwind-elf64.la
+if !REMOTE_ONLY
+ libunwind_sparc64_la_LIBADD += libunwind.la -lc
+endif
+# libunwind_setjmp_la_SOURCES += sparc64/longjmp.S sparc64/siglongjmp.S
+else
 if ARCH_SH
  lib_LTLIBRARIES += libunwind-sh.la
  libunwind_la_SOURCES = $(libunwind_la_SOURCES_sh)
@@ -571,6 +606,7 @@ endif
  libunwind_setjmp_la_SOURCES += sh/siglongjmp.S
 
 endif # ARCH_SH
+endif # ARCH_SPARC64
 endif # ARCH_PPC64
 endif # ARCH_PPC32
 endif # ARCH_X86_64

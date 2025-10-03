@@ -33,7 +33,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.  */
 #include <libunwind.h>
 #include "compiler.h"
 
-int verbose, errors;
+int verbose = 1, errors;
 
 #define panic(args...)					\
 	{ ++errors; fprintf (stderr, args); return; }
